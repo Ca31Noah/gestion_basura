@@ -237,7 +237,7 @@ const RoutesPage = () => {
           Mapa de la Provincia de Orellana
         </Typography>
         <Box mt={2} mb={2}>
-          <LoadScript googleMapsApiKey="AIzaSyC56mOW3ofhG7Z_4Ktmwvr4bx0Z291Ck7k" libraries={['places']}>
+          <LoadScript googleMapsApiKey={process.env.REACT_APP_GOOGLE_MAPS_API_KEY} libraries={['places']}>
             <StandaloneSearchBox onLoad={onLoad} onPlacesChanged={onPlacesChanged}>
               <input
                 type="text"

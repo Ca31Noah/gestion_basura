@@ -130,12 +130,12 @@ El código del backend no está en este repositorio. Los clientes HTTP apuntan a
 
 El endpoint `/predict` devuelve un objeto con las claves `nivel_basura` y `dia_predicho`, que se muestran en campos de solo lectura. El proyecto de Firebase/Functions es `migestion-424002`.
 
-El mapa usa la API JavaScript de Google Maps con la biblioteca `places`. La clave se pasa directamente en `LoadScript` dentro de `src/pages/RoutesPage.js`.
+El mapa usa la API JavaScript de Google Maps con la biblioteca `places`. La clave se lee de la variable de entorno `REACT_APP_GOOGLE_MAPS_API_KEY` en `LoadScript` dentro de `src/pages/RoutesPage.js`.
 
 ## Configuración
 
-- **Variables de entorno:** no se usan variables de entorno propias en el código (solo `NODE_ENV` y `PUBLIC_URL` que provee Create React App). No hay archivos `.env` en el repositorio; `.gitignore` excluye `.env*.local`.
-- **Google Maps:** la clave de API está escrita en el código fuente (`src/pages/RoutesPage.js`). Para usar otra clave, reemplaza ese valor. La clave debe tener habilitadas las APIs de Maps JavaScript y Places.
+- **Variables de entorno:** el código usa `REACT_APP_GOOGLE_MAPS_API_KEY` (además de `NODE_ENV` y `PUBLIC_URL` de Create React App). Copia `.env.example` a `.env.local` y define la clave ahí; `.gitignore` excluye `.env*.local`, así que no se versiona.
+- **Google Maps:** la clave se configura en `.env.local` (`REACT_APP_GOOGLE_MAPS_API_KEY`) y se lee en `src/pages/RoutesPage.js`. Debe tener habilitadas las APIs de Maps JavaScript y Places, y conviene restringirla por dominio (HTTP referrers) en Google Cloud Console.
 - **Backend:** las URLs de Cloud Functions están escritas en el código. Para apuntar a otro backend se editan en `LoginPage.js`, `RegisterPage.js` y `RoutesPage.js`.
 
 ## Scripts disponibles
@@ -175,7 +175,7 @@ firebase deploy
 
 ## Limitaciones conocidas
 
-- **Clave de Google Maps expuesta en el código**: cualquier clave incluida en el bundle del cliente es visible públicamente. Conviene restringirla por dominio y rotarla.
+- **Clave de Google Maps en el bundle del cliente**: aunque ya no está versionada (se lee de `REACT_APP_GOOGLE_MAPS_API_KEY`), cualquier clave incluida en el bundle del cliente es visible públicamente; la clave antigua quedó en el historial de git. Conviene rotarla y restringirla por dominio en Google Cloud Console.
 - **Sin persistencia ni sesión real**: los basureros agregados viven solo en el estado de React. `LoginPage` no guarda ningún token; `AdminPage` solo elimina la clave `token` de `localStorage`. No hay rutas protegidas ni control de acceso.
 - **Patrón de React desactualizado**: `src/index.js` usa `ReactDOM.render`, API deprecada en React 18.
 - **Prueba por defecto obsoleta**: `src/App.test.js` busca el texto "learn react", que ya no existe en la aplicación; se espera que falle (no se ejecutó en esta revisión).
